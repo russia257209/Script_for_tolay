@@ -855,4 +855,4 @@
 ‎            MainBar.Position = visPos
 ‎        else
 ‎            MainBar.Position = hidPos
-‎        
+‎
