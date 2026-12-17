@@ -1719,3 +1719,1391 @@ local function createWideMenu()
 
     return menu, stroke, refreshWideMenuLang
 end
+-- ==========================================
+-- [CENTER MODAL + TABS]
+-- ==========================================
+local getModalTargetSize = function() return UDim2.new(0, 480, 0, 310) end
+local applySidebarVisualState = nil
+
+local function createCenterModal()
+    local isSidebarExpanded = false
+
+    getModalTargetSize = function()
+        return isSidebarExpanded and UDim2.new(0, 580, 0, 310) or UDim2.new(0, 480, 0, 310)
+    end
+
+    local modal = Instance.new("Frame")
+    modal.Name = "CenterModal"
+    modal.Size = UDim2.new(0, 0, 0, 0)
+    modal.Position = UDim2.new(0.5, 0, 0.5, 0)
+    modal.AnchorPoint = Vector2.new(0.5, 0.5)
+    modal.BackgroundColor3 = Color3.fromRGB(10, 18, 40)
+    modal.BorderSizePixel = 0
+    modal.ClipsDescendants = true
+    modal.Visible = false
+    modal.Active = true
+    modal.Parent = ScreenGui
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 12)
+    corner.Parent = modal
+
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Color3.fromRGB(255, 140, 30)
+    stroke.Thickness = 1.2
+    stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+    stroke.Parent = modal
+
+    local topBar = Instance.new("Frame")
+    topBar.Size = UDim2.new(1, 0, 0, 40)
+    topBar.BackgroundTransparency = 1
+    topBar.Parent = modal
+
+    local titleLabel = Instance.new("TextLabel")
+    titleLabel.Size = UDim2.new(0, 200, 1, 0)
+    titleLabel.Position = UDim2.new(0, 16, 0, 0)
+    titleLabel.BackgroundTransparency = 1
+    titleLabel.Text = "script_for_tolia"
+    titleLabel.TextColor3 = Color3.fromRGB(240, 240, 240)
+    titleLabel.TextSize = 16
+    titleLabel.Font = Enum.Font.GothamBold
+    titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+    titleLabel.Parent = topBar
+
+    local versionLabel = Instance.new("TextLabel")
+    versionLabel.Size = UDim2.new(0, 50, 1, 0)
+    versionLabel.Position = UDim2.new(0, 150, 0, 1)
+    versionLabel.BackgroundTransparency = 1
+    versionLabel.Text = "1.3"
+    versionLabel.TextColor3 = Color3.fromRGB(145, 145, 145)
+    versionLabel.TextSize = 12
+    versionLabel.Font = Enum.Font.GothamBold
+    versionLabel.TextXAlignment = Enum.TextXAlignment.Left
+    versionLabel.Parent = topBar
+
+    local divider = Instance.new("Frame")
+    divider.Size = UDim2.new(1, -24, 0, 2)
+    divider.Position = UDim2.new(0, 12, 0, 40)
+    divider.BackgroundColor3 = Color3.fromRGB(255, 140, 30)
+    divider.BorderSizePixel = 0
+    divider.Parent = modal
+
+    local dividerGrad = Instance.new("UIGradient")
+    dividerGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 150, 40)),
+        ColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 90, 200)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 150, 40))
+    })
+    dividerGrad.Enabled = true
+    dividerGrad.Parent = divider
+
+    local sideMenu = Instance.new("Frame")
+    sideMenu.Name = "SideMenu"
+    sideMenu.Size = UDim2.new(0, 36, 1, -55)
+    sideMenu.Position = UDim2.new(0, 12, 0, 48)
+    sideMenu.BackgroundTransparency = 1
+    sideMenu.ClipsDescendants = true
+    sideMenu.Parent = modal
+
+    local sideLayout = Instance.new("UIListLayout")
+    sideLayout.FillDirection = Enum.FillDirection.Vertical
+    sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Left
+    sideLayout.VerticalAlignment = Enum.VerticalAlignment.Top
+    sideLayout.Padding = UDim.new(0, 8)
+    sideLayout.Parent = sideMenu
+
+    local contentContainer = Instance.new("Frame")
+    contentContainer.Name = "ContentContainer"
+    contentContainer.Size = UDim2.new(1, -65, 1, -55)
+    contentContainer.Position = UDim2.new(0, 58, 0, 48)
+    contentContainer.BackgroundTransparency = 1
+    contentContainer.Parent = modal
+
+    local tabs = {}
+    local activeTabName = "Info"
+
+    local function createTabContent(name)
+        local frame = Instance.new("Frame")
+        frame.Size = UDim2.new(1, 0, 1, 0)
+        frame.BackgroundTransparency = 1
+        frame.BorderSizePixel = 0
+        frame.Visible = false
+        frame.Parent = contentContainer
+
+        tabs[name] = frame
+        return frame
+    end
+
+    local tabInfo = createTabContent("Info")
+    local infoText = Instance.new("TextLabel")
+    infoText.Size = UDim2.new(1, 0, 1, 0)
+    infoText.Position = UDim2.new(0, 0, 0, 0)
+    infoText.BackgroundTransparency = 1
+    infoText.Text = langDict[currentLang].welcome
+    infoText.TextColor3 = Color3.fromRGB(200, 200, 200)
+    infoText.TextSize = 13
+    infoText.Font = Enum.Font.GothamMedium
+    infoText.TextWrapped = true
+    infoText.TextXAlignment = Enum.TextXAlignment.Left
+    infoText.TextYAlignment = Enum.TextYAlignment.Top
+    infoText.Parent = tabInfo
+
+    local tabFarm = createTabContent("Farm")
+    local farmScroll = Instance.new("ScrollingFrame")
+    farmScroll.Size = UDim2.new(1, 0, 1, 0)
+    farmScroll.BackgroundTransparency = 1
+    farmScroll.BorderSizePixel = 0
+    farmScroll.ScrollBarThickness = 4
+    farmScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+    farmScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    farmScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    farmScroll.Parent = tabFarm
+
+    local farmList = Instance.new("UIListLayout")
+    farmList.FillDirection = Enum.FillDirection.Vertical
+    farmList.SortOrder = Enum.SortOrder.LayoutOrder
+    farmList.Padding = UDim.new(0, 8)
+    farmList.Parent = farmScroll
+
+    local farmPad = Instance.new("UIPadding")
+    farmPad.PaddingBottom = UDim.new(0, 10)
+    farmPad.Parent = farmScroll
+
+    local farmOrder = 0
+    local function nextFarmOrder()
+        farmOrder += 1
+        return farmOrder
+    end
+
+    local toggleRefs = {}
+
+    local function createToggle(parent, titleKey, callback, initialState, customOrder)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(1, 0, 0, 32)
+        btn.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+        btn.Text = ""
+        btn.AutoButtonColor = false
+        btn.LayoutOrder = customOrder or nextFarmOrder()
+        btn.Parent = parent
+
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, 6)
+        c.Parent = btn
+
+        local s = Instance.new("UIStroke")
+        s.Color = Color3.fromRGB(60, 90, 150)
+        s.Thickness = 1.1
+        s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        s.Parent = btn
+
+        local lbl = Instance.new("TextLabel")
+        lbl.Size = UDim2.new(1, -12, 1, 0)
+        lbl.Position = UDim2.new(0, 12, 0, 0)
+        lbl.BackgroundTransparency = 1
+        lbl.Text = langDict[currentLang][titleKey] or titleKey
+        lbl.TextColor3 = Color3.fromRGB(200, 200, 200)
+        lbl.TextSize = 12
+        lbl.Font = Enum.Font.GothamMedium
+        lbl.TextXAlignment = Enum.TextXAlignment.Left
+        lbl.Parent = btn
+
+        local state = initialState == true
+        local function applyVisualState(isOn, instant)
+            local pal = getThemePalette(currentTheme)
+            local dur = instant and 0 or 0.2
+            if isOn then
+                TweenService:Create(btn, TweenInfo.new(dur), {BackgroundColor3 = pal.activeBg}):Play()
+                TweenService:Create(s, TweenInfo.new(dur), {Thickness = 1.5, Color = pal.activeStroke}):Play()
+                TweenService:Create(lbl, TweenInfo.new(dur), {TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+            else
+                TweenService:Create(btn, TweenInfo.new(dur), {BackgroundColor3 = pal.offBg}):Play()
+                TweenService:Create(s, TweenInfo.new(dur), {Thickness = 1.1, Color = pal.offStroke}):Play()
+                TweenService:Create(lbl, TweenInfo.new(dur), {TextColor3 = Color3.fromRGB(200, 200, 200)}):Play()
+            end
+        end
+
+        applyVisualState(state, true)
+
+        btn.MouseButton1Click:Connect(function()
+            state = not state
+            applyVisualState(state, false)
+            if callback then callback(state, lbl) end
+        end)
+
+        table.insert(toggleRefs, {
+            Button = btn,
+            Stroke = s,
+            Label = lbl,
+            TitleKey = titleKey,
+            GetState = function() return state end,
+            RefreshVisual = function() applyVisualState(state, true) end
+        })
+
+        return btn, s, lbl
+    end
+
+    createToggle(farmScroll, "autoFarm", function(v)
+        autoFarmTurn = v
+        env.AutoFarmTurn = v
+        if not v then
+            waitingForFarm = false
+            isAggroed = false
+        end
+    end)
+
+    createToggle(farmScroll, "autoItemFarm", function(_)
+    end)
+
+    createToggle(farmScroll, "autoAttack", function(v)
+        autoAttackTurn = v
+        env.AutoAttackTurn = v
+    end)
+
+    createToggle(farmScroll, "autoReady", function(v)
+        autoReadyTurn = v
+        env.AutoReadyTurn = v
+        readyGoalPos = nil
+        if v then
+            cachedReadyZone = findReadyZone()
+            stepAutoReadyWalk()
+        end
+    end)
+
+    -- [AUTO KEY DRAWER]
+    local keysExpandOrder = nextFarmOrder()
+    local keysDrawerOrder = nextFarmOrder()
+
+    local keysDropdownOpen = false
+    local keysExpandBtn = Instance.new("TextButton")
+    keysExpandBtn.Size = UDim2.new(1, 0, 0, 32)
+    keysExpandBtn.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+    keysExpandBtn.Text = ""
+    keysExpandBtn.AutoButtonColor = false
+    keysExpandBtn.LayoutOrder = keysExpandOrder
+    keysExpandBtn.Parent = farmScroll
+
+    local keysExpandCorner = Instance.new("UICorner")
+    keysExpandCorner.CornerRadius = UDim.new(0, 6)
+    keysExpandCorner.Parent = keysExpandBtn
+
+    local keysExpandStroke = Instance.new("UIStroke")
+    keysExpandStroke.Color = Color3.fromRGB(60, 90, 150)
+    keysExpandStroke.Thickness = 1.1
+    keysExpandStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    keysExpandStroke.Parent = keysExpandBtn
+
+    local keysExpandLbl = Instance.new("TextLabel")
+    keysExpandLbl.Size = UDim2.new(1, -36, 1, 0)
+    keysExpandLbl.Position = UDim2.new(0, 12, 0, 0)
+    keysExpandLbl.BackgroundTransparency = 1
+    keysExpandLbl.Text = langDict[currentLang].autoKey
+    keysExpandLbl.TextColor3 = Color3.fromRGB(200, 200, 200)
+    keysExpandLbl.TextSize = 12
+    keysExpandLbl.Font = Enum.Font.GothamMedium
+    keysExpandLbl.TextXAlignment = Enum.TextXAlignment.Left
+    keysExpandLbl.Parent = keysExpandBtn
+
+    local keysArrowLbl = Instance.new("TextLabel")
+    keysArrowLbl.Size = UDim2.new(0, 24, 1, 0)
+    keysArrowLbl.Position = UDim2.new(1, -28, 0, 0)
+    keysArrowLbl.BackgroundTransparency = 1
+    keysArrowLbl.Text = "▼"
+    keysArrowLbl.TextColor3 = Color3.fromRGB(160, 160, 160)
+    keysArrowLbl.TextSize = 10
+    keysArrowLbl.Font = Enum.Font.GothamBold
+    keysArrowLbl.Parent = keysExpandBtn
+
+    local keysDrawer = Instance.new("Frame")
+    keysDrawer.Size = UDim2.new(1, 0, 0, 0)
+    keysDrawer.BackgroundColor3 = Color3.fromRGB(14, 25, 52)
+    keysDrawer.BorderSizePixel = 0
+    keysDrawer.ClipsDescendants = true
+    keysDrawer.Visible = false
+    keysDrawer.LayoutOrder = keysDrawerOrder
+    keysDrawer.Parent = farmScroll
+
+    local keysDrawerCorner = Instance.new("UICorner")
+    keysDrawerCorner.CornerRadius = UDim.new(0, 6)
+    keysDrawerCorner.Parent = keysDrawer
+
+    local keysDrawerStroke = Instance.new("UIStroke")
+    keysDrawerStroke.Color = Color3.fromRGB(255, 140, 30)
+    keysDrawerStroke.Thickness = 1
+    keysDrawerStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    keysDrawerStroke.Parent = keysDrawer
+
+    local keysDrawerPad = Instance.new("UIPadding")
+    keysDrawerPad.PaddingTop = UDim.new(0, 8)
+    keysDrawerPad.PaddingBottom = UDim.new(0, 8)
+    keysDrawerPad.PaddingLeft = UDim.new(0, 8)
+    keysDrawerPad.PaddingRight = UDim.new(0, 8)
+    keysDrawerPad.Parent = keysDrawer
+
+    local keysDrawerList = Instance.new("UIListLayout")
+    keysDrawerList.FillDirection = Enum.FillDirection.Vertical
+    keysDrawerList.SortOrder = Enum.SortOrder.LayoutOrder
+    keysDrawerList.Padding = UDim.new(0, 6)
+    keysDrawerList.Parent = keysDrawer
+
+    local drawerExpandedHeight = 32 + (#keyOrder * 78) + (#keyOrder * 6) + 16
+
+    local function refreshKeysExpandVisual(instant)
+        local pal = getThemePalette(currentTheme)
+        local dur = instant and 0 or 0.2
+        if keysDropdownOpen then
+            keysArrowLbl.Text = "▲"
+            TweenService:Create(keysExpandBtn, TweenInfo.new(dur), {BackgroundColor3 = pal.activeBg}):Play()
+            TweenService:Create(keysExpandStroke, TweenInfo.new(dur), {Thickness = 1.4, Color = pal.activeStroke}):Play()
+            TweenService:Create(keysExpandLbl, TweenInfo.new(dur), {TextColor3 = Color3.fromRGB(255, 255, 255)}):Play()
+        else
+            keysArrowLbl.Text = "▼"
+            TweenService:Create(keysExpandBtn, TweenInfo.new(dur), {BackgroundColor3 = pal.offBg}):Play()
+            TweenService:Create(keysExpandStroke, TweenInfo.new(dur), {Thickness = 1.1, Color = pal.offStroke}):Play()
+            TweenService:Create(keysExpandLbl, TweenInfo.new(dur), {TextColor3 = Color3.fromRGB(200, 200, 200)}):Play()
+        end
+    end
+
+    local masterKeyBtn = Instance.new("TextButton")
+    masterKeyBtn.Size = UDim2.new(1, 0, 0, 32)
+    masterKeyBtn.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+    masterKeyBtn.Text = ""
+    masterKeyBtn.AutoButtonColor = false
+    masterKeyBtn.LayoutOrder = 1
+    masterKeyBtn.Parent = keysDrawer
+
+    local masterKeyCorner = Instance.new("UICorner")
+    masterKeyCorner.CornerRadius = UDim.new(0, 6)
+    masterKeyCorner.Parent = masterKeyBtn
+
+    local masterKeyStroke = Instance.new("UIStroke")
+    masterKeyStroke.Color = Color3.fromRGB(60, 90, 150)
+    masterKeyStroke.Thickness = 1.1
+    masterKeyStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+    masterKeyStroke.Parent = masterKeyBtn
+
+    local masterKeyLbl = Instance.new("TextLabel")
+    masterKeyLbl.Size = UDim2.new(1, -12, 1, 0)
+    masterKeyLbl.Position = UDim2.new(0, 12, 0, 0)
+    masterKeyLbl.BackgroundTransparency = 1
+    masterKeyLbl.Text = langDict[currentLang].autoKeyMasterOff
+    masterKeyLbl.TextColor3 = Color3.fromRGB(210, 210, 210)
+    masterKeyLbl.TextSize = 12
+    masterKeyLbl.Font = Enum.Font.GothamBold
+    masterKeyLbl.TextXAlignment = Enum.TextXAlignment.Left
+    masterKeyLbl.Parent = masterKeyBtn
+
+    local function updateMasterKeyVisual(isOn)
+        local pal = getThemePalette(currentTheme)
+        local dict = langDict[currentLang]
+        if isOn then
+            masterKeyBtn.BackgroundColor3 = Color3.fromRGB(30, 90, 200)
+            masterKeyStroke.Color = Color3.fromRGB(255, 140, 30)
+            masterKeyLbl.Text = dict.autoKeyMasterOn
+            masterKeyLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            masterKeyBtn.BackgroundColor3 = pal.offBg
+            masterKeyStroke.Color = pal.offStroke
+            masterKeyLbl.Text = dict.autoKeyMasterOff
+            masterKeyLbl.TextColor3 = Color3.fromRGB(210, 210, 210)
+        end
+    end
+
+    masterKeyBtn.MouseButton1Click:Connect(function()
+        autoKeysMasterTurn = not autoKeysMasterTurn
+        env.AutoKeysMasterTurn = autoKeysMasterTurn
+        if autoKeysMasterTurn then
+            local now = os.clock()
+            for _, kName in ipairs(keyOrder) do
+                keyConfigs[kName].lastPress = now - keyConfigs[kName].delay
+            end
+        end
+        updateMasterKeyVisual(autoKeysMasterTurn)
+    end)
+
+    local presetValues = {1, 5, 10, 20, 30}
+    local minDelay, maxDelay, stepDelay = 0.1, 30.0, 0.1
+    local slotVisualUpdaters = {}
+
+    for idx, kName in ipairs(keyOrder) do
+        local cfg = keyConfigs[kName]
+
+        local slotFrame = Instance.new("Frame")
+        slotFrame.Size = UDim2.new(1, 0, 0, 78)
+        slotFrame.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+        slotFrame.BorderSizePixel = 0
+        slotFrame.Active = true
+        slotFrame.LayoutOrder = idx + 1
+        slotFrame.Parent = keysDrawer
+
+        local slotCorner = Instance.new("UICorner")
+        slotCorner.CornerRadius = UDim.new(0, 6)
+        slotCorner.Parent = slotFrame
+
+        local slotStroke = Instance.new("UIStroke")
+        slotStroke.Color = Color3.fromRGB(70, 100, 160)
+        slotStroke.Thickness = 1
+        slotStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        slotStroke.Parent = slotFrame
+
+        local kBtn = Instance.new("TextButton")
+        kBtn.Size = UDim2.new(1, -12, 0, 22)
+        kBtn.Position = UDim2.new(0, 6, 0, 5)
+        kBtn.BackgroundColor3 = Color3.fromRGB(24, 40, 75)
+        kBtn.Text = kName .. " : OFF"
+        kBtn.TextColor3 = Color3.fromRGB(205, 205, 205)
+        kBtn.TextSize = 11
+        kBtn.Font = Enum.Font.GothamBold
+        kBtn.AutoButtonColor = false
+        kBtn.Parent = slotFrame
+
+        local kBtnCorner = Instance.new("UICorner")
+        kBtnCorner.CornerRadius = UDim.new(0, 5)
+        kBtnCorner.Parent = kBtn
+
+        local kBtnStroke = Instance.new("UIStroke")
+        kBtnStroke.Color = Color3.fromRGB(70, 100, 160)
+        kBtnStroke.Thickness = 1
+        kBtnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        kBtnStroke.Parent = kBtn
+
+        local function refreshKeyBtnState()
+            local pal = getThemePalette(currentTheme)
+            local dict = langDict[currentLang]
+            local suffix = cfg.enabled and dict.keyOnSuffix or dict.keyOffSuffix
+            if cfg.enabled then
+                kBtn.BackgroundColor3 = pal.activeBg
+                kBtnStroke.Color = pal.activeStroke
+                kBtn.Text = kName .. " : " .. suffix
+                kBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            else
+                kBtn.BackgroundColor3 = pal.offBg
+                kBtnStroke.Color = pal.offStroke
+                kBtn.Text = kName .. " : " .. suffix
+                kBtn.TextColor3 = Color3.fromRGB(205, 205, 205)
+            end
+        end
+
+        kBtn.MouseButton1Click:Connect(function()
+            cfg.enabled = not cfg.enabled
+            if cfg.enabled then
+                cfg.lastPress = os.clock() - cfg.delay
+            end
+            refreshKeyBtnState()
+        end)
+
+        local sliderBg = Instance.new("Frame")
+        sliderBg.Size = UDim2.new(1, -12, 0, 18)
+        sliderBg.Position = UDim2.new(0, 6, 0, 31)
+        sliderBg.BackgroundColor3 = Color3.fromRGB(10, 18, 38)
+        sliderBg.BorderSizePixel = 0
+        sliderBg.Active = true
+        sliderBg.Parent = slotFrame
+
+        local sliderBgCorner = Instance.new("UICorner")
+        sliderBgCorner.CornerRadius = UDim.new(0, 5)
+        sliderBgCorner.Parent = sliderBg
+
+        local sliderBgStroke = Instance.new("UIStroke")
+        sliderBgStroke.Color = Color3.fromRGB(70, 100, 160)
+        sliderBgStroke.Thickness = 1
+        sliderBgStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        sliderBgStroke.Parent = sliderBg
+
+        local sliderFill = Instance.new("Frame")
+        sliderFill.BackgroundColor3 = Color3.fromRGB(255, 140, 30)
+        sliderFill.BorderSizePixel = 0
+        sliderFill.Parent = sliderBg
+
+        local sliderFillCorner = Instance.new("UICorner")
+        sliderFillCorner.CornerRadius = UDim.new(0, 5)
+        sliderFillCorner.Parent = sliderFill
+
+        local sliderLbl = Instance.new("TextLabel")
+        sliderLbl.Size = UDim2.new(1, -12, 1, 0)
+        sliderLbl.Position = UDim2.new(0, 6, 0, 0)
+        sliderLbl.BackgroundTransparency = 1
+        sliderLbl.TextColor3 = Color3.fromRGB(235, 235, 235)
+        sliderLbl.TextSize = 10
+        sliderLbl.Font = Enum.Font.GothamMedium
+        sliderLbl.TextXAlignment = Enum.TextXAlignment.Left
+        sliderLbl.ZIndex = 2
+        sliderLbl.Parent = sliderBg
+
+        local presetRow = Instance.new("Frame")
+        presetRow.Size = UDim2.new(1, -12, 0, 18)
+        presetRow.Position = UDim2.new(0, 6, 0, 53)
+        presetRow.BackgroundTransparency = 1
+        presetRow.Parent = slotFrame
+
+        local presetLayout = Instance.new("UIListLayout")
+        presetLayout.FillDirection = Enum.FillDirection.Horizontal
+        presetLayout.Padding = UDim.new(0, 4)
+        presetLayout.Parent = presetRow
+
+        local presetBtns = {}
+
+        local function setDelayValue(newVal)
+            local pal = getThemePalette(currentTheme)
+            local snapped = math.clamp(math.floor((newVal / stepDelay) + 0.5) * stepDelay, minDelay, maxDelay)
+            cfg.delay = snapped
+            local ratio = (snapped - minDelay) / (maxDelay - minDelay)
+            sliderFill.Size = UDim2.new(ratio, 0, 1, 0)
+            sliderLbl.Text = string.format(langDict[currentLang].delayPrefix, snapped)
+
+            for pVal, pBtn in pairs(presetBtns) do
+                if math.abs(snapped - pVal) < 0.01 then
+                    pBtn.BackgroundColor3 = pal.accentFill
+                    pBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+                else
+                    pBtn.BackgroundColor3 = pal.offBg
+                    pBtn.TextColor3 = Color3.fromRGB(190, 190, 190)
+                end
+            end
+        end
+
+        for _, pVal in ipairs(presetValues) do
+            local pBtn = Instance.new("TextButton")
+            pBtn.Size = UDim2.new(0.2, -3.2, 1, 0)
+            pBtn.BackgroundColor3 = Color3.fromRGB(24, 40, 75)
+            pBtn.Text = tostring(pVal)
+            pBtn.TextColor3 = Color3.fromRGB(190, 190, 190)
+            pBtn.TextSize = 10
+            pBtn.Font = Enum.Font.GothamBold
+            pBtn.AutoButtonColor = false
+            pBtn.Parent = presetRow
+
+            local pCorner = Instance.new("UICorner")
+            pCorner.CornerRadius = UDim.new(0, 4)
+            pCorner.Parent = pBtn
+
+            presetBtns[pVal] = pBtn
+
+            pBtn.MouseButton1Click:Connect(function()
+                setDelayValue(pVal)
+            end)
+        end
+
+        setDelayValue(cfg.delay)
+
+        table.insert(slotVisualUpdaters, function()
+            local pal = getThemePalette(currentTheme)
+            slotFrame.BackgroundColor3 = pal.slotBg
+            slotStroke.Color = pal.slotStroke
+            sliderBg.BackgroundColor3 = pal.sliderBg
+            sliderFill.BackgroundColor3 = pal.accentFill
+            refreshKeyBtnState()
+            setDelayValue(cfg.delay)
+        end)
+
+        local draggingDelay = false
+        local function applyDelayFromInput(input)
+            if sliderBg.AbsoluteSize.X <= 0 then return end
+            local rel = math.clamp((input.Position.X - sliderBg.AbsolutePosition.X) / sliderBg.AbsoluteSize.X, 0, 1)
+            local rawVal = minDelay + (maxDelay - minDelay) * rel
+            setDelayValue(rawVal)
+        end
+
+        sliderBg.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                draggingDelay = true
+                sliderDraggingActive = true
+                applyDelayFromInput(input)
+            end
+        end)
+
+        trackConnection(UserInputService.InputEnded:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                if draggingDelay then
+                    draggingDelay = false
+                    sliderDraggingActive = false
+                end
+            end
+        end))
+
+        trackConnection(UserInputService.InputChanged:Connect(function(input)
+            if draggingDelay and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+                applyDelayFromInput(input)
+            end
+        end))
+    end
+
+    keysExpandBtn.MouseButton1Click:Connect(function()
+        keysDropdownOpen = not keysDropdownOpen
+        refreshKeysExpandVisual(false)
+        if keysDropdownOpen then
+            keysDrawer.Visible = true
+            TweenService:Create(keysDrawer, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                Size = UDim2.new(1, 0, 0, drawerExpandedHeight)
+            }):Play()
+        else
+            local closeTween = TweenService:Create(keysDrawer, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                Size = UDim2.new(1, 0, 0, 0)
+            })
+            closeTween:Play()
+            closeTween.Completed:Connect(function()
+                if not keysDropdownOpen then
+                    keysDrawer.Visible = false
+                end
+            end)
+        end
+    end)
+
+    local tabVisuals = createTabContent("Visuals")
+    local visualsScroll = Instance.new("ScrollingFrame")
+    visualsScroll.Size = UDim2.new(1, 0, 1, 0)
+    visualsScroll.BackgroundTransparency = 1
+    visualsScroll.BorderSizePixel = 0
+    visualsScroll.ScrollBarThickness = 4
+    visualsScroll.CanvasSize = UDim2.new(0, 0, 0, 120)
+    visualsScroll.Parent = tabVisuals
+
+    local visualsList = Instance.new("UIListLayout")
+    visualsList.FillDirection = Enum.FillDirection.Vertical
+    visualsList.Padding = UDim.new(0, 6)
+    visualsList.Parent = visualsScroll
+
+    createToggle(visualsScroll, "playerEsp", function(v)
+        othersEspActive = v
+        env.OthersEspActive = v
+        updateOthersEsp()
+    end)
+
+    createToggle(visualsScroll, "mobEsp", function(v)
+        mobEspActive = v
+        env.MobEspActive = v
+        refreshMobEsp()
+    end)
+
+    createToggle(visualsScroll, "meEsp", function(v)
+        env.MeEspActive = v
+        updateMeEsp(v)
+    end)
+
+    -- [VOTING TAB]
+    local tabVoting = createTabContent("Voting")
+
+    local voteToggleBtn, _, voteToggleLbl = createToggle(tabVoting, "autoVoteOff", function(v, lblObj)
+        autoVoteTurn = v
+        env.AutoVoteTurn = v
+        local targetLbl = lblObj or voteToggleLbl
+        if targetLbl then
+            targetLbl.Text = autoVoteTurn and langDict[currentLang].autoVoteOn or langDict[currentLang].autoVoteOff
+        end
+    end)
+    voteToggleBtn.Size = UDim2.new(1, 0, 0, 32)
+    voteToggleBtn.Position = UDim2.new(0, 0, 0, 0)
+
+    local modesScroll = Instance.new("ScrollingFrame")
+    modesScroll.Size = UDim2.new(1, 0, 1, -40)
+    modesScroll.Position = UDim2.new(0, 0, 0, 40)
+    modesScroll.BackgroundTransparency = 1
+    modesScroll.BorderSizePixel = 0
+    modesScroll.ScrollBarThickness = 4
+    modesScroll.CanvasSize = UDim2.new(0, 0, 0, #voteModesList * 36)
+    modesScroll.Parent = tabVoting
+
+    local modesListLayout = Instance.new("UIListLayout")
+    modesListLayout.FillDirection = Enum.FillDirection.Vertical
+    modesListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    modesListLayout.Padding = UDim.new(0, 6)
+    modesListLayout.Parent = modesScroll
+
+    local voteButtonsMap = {}
+
+    local function refreshVoteButtonsVisual()
+        local pal = getThemePalette(currentTheme)
+        for mName, data in pairs(voteButtonsMap) do
+            local isSel = (mName == selectedVoteMode)
+            data.Button.BackgroundColor3 = isSel and pal.activeBg or pal.offBg
+            data.Button.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 200)
+            data.Stroke.Color = isSel and pal.activeStroke or pal.offStroke
+        end
+    end
+
+    for i, mode in ipairs(voteModesList) do
+        local b = Instance.new("TextButton")
+        b.Size = UDim2.new(1, 0, 0, 30)
+        b.BackgroundColor3 = (selectedVoteMode == mode) and Color3.fromRGB(30, 90, 200) or Color3.fromRGB(18, 30, 60)
+        b.Text = "🗳️ " .. mode
+        b.TextColor3 = (selectedVoteMode == mode) and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(200, 200, 200)
+        b.Font = Enum.Font.GothamMedium
+        b.TextSize = 12
+        b.TextXAlignment = Enum.TextXAlignment.Left
+        b.LayoutOrder = i
+        b.Parent = modesScroll
+
+        local c = Instance.new("UICorner")
+        c.CornerRadius = UDim.new(0, 6)
+        c.Parent = b
+
+        local s = Instance.new("UIStroke")
+        s.Color = (selectedVoteMode == mode) and Color3.fromRGB(255, 140, 30) or Color3.fromRGB(60, 90, 150)
+        s.Thickness = 1.1
+        s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        s.Parent = b
+
+        voteButtonsMap[mode] = {Button = b, Stroke = s}
+
+        b.MouseButton1Click:Connect(function()
+            selectedVoteMode = mode
+            refreshVoteButtonsVisual()
+        end)
+    end
+
+    -- [SETTINGS TAB]
+    local tabSettings = createTabContent("Settings")
+    local settingsScroll = Instance.new("ScrollingFrame")
+    settingsScroll.Size = UDim2.new(1, 0, 1, 0)
+    settingsScroll.BackgroundTransparency = 1
+    settingsScroll.BorderSizePixel = 0
+    settingsScroll.ScrollBarThickness = 4
+    settingsScroll.ScrollingDirection = Enum.ScrollingDirection.Y
+    settingsScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    settingsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
+    settingsScroll.Parent = tabSettings
+
+    local settingsList = Instance.new("UIListLayout")
+    settingsList.FillDirection = Enum.FillDirection.Vertical
+    settingsList.SortOrder = Enum.SortOrder.LayoutOrder
+    settingsList.Padding = UDim.new(0, 8)
+    settingsList.Parent = settingsScroll
+
+    local settingsPad = Instance.new("UIPadding")
+    settingsPad.PaddingBottom = UDim.new(0, 12)
+    settingsPad.Parent = settingsScroll
+
+    createToggle(settingsScroll, "antiAfk", function(v)
+        if v then
+            if env.VaisAntiAfkConnection then
+                env.VaisAntiAfkConnection:Disconnect()
+            end
+            local vu = game:GetService("VirtualUser")
+            env.VaisAntiAfkConnection = trackConnection(player.Idled:Connect(function()
+                if not isSessionActive() then return end
+                vu:Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+                task.wait(1)
+                vu:Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+            end))
+        else
+            if env.VaisAntiAfkConnection then
+                env.VaisAntiAfkConnection:Disconnect()
+                env.VaisAntiAfkConnection = nil
+            end
+        end
+    end, false, 1)
+
+    createToggle(settingsScroll, "reset", function(v)
+        autoResetEnabled = v
+        env.AutoResetEnabled = v
+        if v then
+            armSpawnGrace(1.2)
+            local char = player.Character
+            local hum = char and char:FindFirstChildOfClass("Humanoid")
+            if hum and os.clock() >= spawnGraceUntil and isLowHealth(hum) then
+                triggerCharacterReset(hum)
+            end
+        end
+    end, false, 2)
+
+    local function createDropdownMenu(optionsList, getCurrentId, getOptionLabel, getHeaderLabel, onSelectOption, orderIdx)
+        local isOpen = false
+        local rowHeight = 28
+        local expandedHeight = 32 + (#optionsList * (rowHeight + 4)) + 10
+
+        local container = Instance.new("Frame")
+        container.Size = UDim2.new(1, 0, 0, 32)
+        container.BackgroundTransparency = 1
+        container.ClipsDescendants = false
+        container.LayoutOrder = orderIdx
+        container.Parent = settingsScroll
+
+        local headerBtn = Instance.new("TextButton")
+        headerBtn.Size = UDim2.new(1, 0, 0, 32)
+        headerBtn.BackgroundColor3 = Color3.fromRGB(20, 34, 68)
+        headerBtn.Text = ""
+        headerBtn.AutoButtonColor = false
+        headerBtn.Parent = container
+
+        local hCorner = Instance.new("UICorner")
+        hCorner.CornerRadius = UDim.new(0, 6)
+        hCorner.Parent = headerBtn
+
+        local hStroke = Instance.new("UIStroke")
+        hStroke.Color = Color3.fromRGB(255, 140, 30)
+        hStroke.Thickness = 1.1
+        hStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        hStroke.Parent = headerBtn
+
+        local hLbl = Instance.new("TextLabel")
+        hLbl.Size = UDim2.new(1, -34, 1, 0)
+        hLbl.Position = UDim2.new(0, 12, 0, 0)
+        hLbl.BackgroundTransparency = 1
+        hLbl.Text = ""
+        hLbl.TextColor3 = Color3.fromRGB(235, 235, 235)
+        hLbl.TextSize = 12
+        hLbl.Font = Enum.Font.GothamBold
+        hLbl.TextXAlignment = Enum.TextXAlignment.Left
+        hLbl.Parent = headerBtn
+
+        local arrowLbl = Instance.new("TextLabel")
+        arrowLbl.Size = UDim2.new(0, 24, 1, 0)
+        arrowLbl.Position = UDim2.new(1, -28, 0, 0)
+        arrowLbl.BackgroundTransparency = 1
+        arrowLbl.Text = "▼"
+        arrowLbl.TextColor3 = Color3.fromRGB(180, 180, 180)
+        arrowLbl.TextSize = 10
+        arrowLbl.Font = Enum.Font.GothamBold
+        arrowLbl.Parent = headerBtn
+
+        local listFrame = Instance.new("Frame")
+        listFrame.Size = UDim2.new(1, 0, 0, 0)
+        listFrame.Position = UDim2.new(0, 0, 0, 36)
+        listFrame.BackgroundColor3 = Color3.fromRGB(14, 25, 52)
+        listFrame.BorderSizePixel = 0
+        listFrame.ClipsDescendants = true
+        listFrame.Visible = false
+        listFrame.ZIndex = 5
+        listFrame.Parent = container
+
+        local lCorner = Instance.new("UICorner")
+        lCorner.CornerRadius = UDim.new(0, 6)
+        lCorner.Parent = listFrame
+
+        local lStroke = Instance.new("UIStroke")
+        lStroke.Color = Color3.fromRGB(255, 140, 30)
+        lStroke.Thickness = 1
+        lStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+        lStroke.Parent = listFrame
+
+        local lPad = Instance.new("UIPadding")
+        lPad.PaddingTop = UDim.new(0, 5)
+        lPad.PaddingBottom = UDim.new(0, 5)
+        lPad.PaddingLeft = UDim.new(0, 6)
+        lPad.PaddingRight = UDim.new(0, 6)
+        lPad.Parent = listFrame
+
+        local lLayout = Instance.new("UIListLayout")
+        lLayout.FillDirection = Enum.FillDirection.Vertical
+        lLayout.Padding = UDim.new(0, 4)
+        lLayout.Parent = listFrame
+
+        local optionButtons = {}
+
+        for _, optId in ipairs(optionsList) do
+            local optBtn = Instance.new("TextButton")
+            optBtn.Size = UDim2.new(1, 0, 0, rowHeight)
+            optBtn.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+            optBtn.Text = ""
+            optBtn.TextColor3 = Color3.fromRGB(220, 220, 220)
+            optBtn.TextSize = 11
+            optBtn.Font = Enum.Font.GothamBold
+            optBtn.AutoButtonColor = false
+            optBtn.ZIndex = 6
+            optBtn.Parent = listFrame
+
+            local oCorner = Instance.new("UICorner")
+            oCorner.CornerRadius = UDim.new(0, 5)
+            oCorner.Parent = optBtn
+
+            local oStroke = Instance.new("UIStroke")
+            oStroke.Color = Color3.fromRGB(60, 90, 150)
+            oStroke.Thickness = 1
+            oStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+            oStroke.Parent = optBtn
+
+            optionButtons[optId] = {Btn = optBtn, Stroke = oStroke}
+
+            optBtn.MouseButton1Click:Connect(function()
+                onSelectOption(optId)
+                isOpen = false
+                arrowLbl.Text = "▼"
+                listFrame.Visible = false
+                listFrame.Size = UDim2.new(1, 0, 0, 0)
+                container.Size = UDim2.new(1, 0, 0, 32)
+            end)
+        end
+
+        headerBtn.MouseButton1Click:Connect(function()
+            isOpen = not isOpen
+            if isOpen then
+                arrowLbl.Text = "▲"
+                listFrame.Visible = true
+                container.Size = UDim2.new(1, 0, 0, expandedHeight)
+                TweenService:Create(listFrame, TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+                    Size = UDim2.new(1, 0, 0, expandedHeight - 36)
+                }):Play()
+            else
+                arrowLbl.Text = "▼"
+                container.Size = UDim2.new(1, 0, 0, 32)
+                local tw = TweenService:Create(listFrame, TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+                    Size = UDim2.new(1, 0, 0, 0)
+                })
+                tw:Play()
+                tw.Completed:Connect(function()
+                    if not isOpen then
+                        listFrame.Visible = false
+                    end
+                end)
+            end
+        end)
+
+        local function refreshVisual()
+            local pal = getThemePalette(currentTheme)
+            local activeId = getCurrentId()
+            hLbl.Text = getHeaderLabel() .. ": " .. getOptionLabel(activeId)
+            headerBtn.BackgroundColor3 = pal.dropdownBg
+            hStroke.Color = pal.dropdownStroke
+            listFrame.BackgroundColor3 = pal.dropdownListBg
+            lStroke.Color = pal.dropdownStroke
+
+            for optId, data in pairs(optionButtons) do
+                local isSel = (optId == activeId)
+                data.Btn.Text = getOptionLabel(optId)
+                data.Btn.BackgroundColor3 = isSel and pal.activeBg or pal.offBg
+                data.Btn.TextColor3 = isSel and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(215, 215, 215)
+                data.Stroke.Color = isSel and pal.activeStroke or pal.offStroke
+            end
+        end
+
+        return refreshVisual
+    end
+
+    local refreshThemeDropdown = createDropdownMenu(
+        {"Black", "Purple", "Red", "Green"},
+        function() return currentTheme end,
+        function(optId) return themeNames[currentLang][optId] or optId end,
+        function() return langDict[currentLang].themeLabel end,
+        function(optId)
+            currentTheme = optId
+            if applyThemeAndLang then
+                applyThemeAndLang()
+            end
+        end,
+        3
+    )
+
+    local refreshLangDropdown = createDropdownMenu(
+        {"en", "ru"},
+        function() return currentLang end,
+        function(optId) return langNames[currentLang][optId] or optId end,
+        function() return langDict[currentLang].langLabel end,
+        function(optId)
+            currentLang = optId
+            if applyThemeAndLang then
+                applyThemeAndLang()
+            end
+        end,
+        4
+    )
+
+    local allSideButtons = {}
+
+    local function refreshSideButtonsVisual()
+        local pal = getThemePalette(currentTheme)
+        for _, item in ipairs(allSideButtons) do
+            local isAct = (item.TabName == activeTabName)
+            item.Button.BackgroundColor3 = isAct and pal.activeBg or pal.offBg
+            item.IconLabel.TextColor3 = isAct and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 190)
+            item.TitleLabel.TextColor3 = isAct and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 190)
+            item.Stroke.Color = isAct and pal.activeStroke or pal.offStroke
+            if item.LabelKey and langDict[currentLang][item.LabelKey] then
+                item.TitleLabel.Text = langDict[currentLang][item.LabelKey]
+            end
+        end
+    end
+
+    local function createSideTab(iconSymbol, isHighlighted, targetTabName, labelKey)
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.new(0, 32, 0, 32)
+        btn.BackgroundColor3 = isHighlighted and Color3.fromRGB(30, 90, 200) or Color3.fromRGB(18, 30, 60)
+        btn.Text = ""
+        btn.AutoButtonColor = false
+        btn.ClipsDescendants = true
+        btn.Parent = sideMenu
+
+        local btnCorner = Instance.new("UICorner")
+        btnCorner.CornerRadius = UDim.new(0, 6)
+        btnCorner.Parent = btn
+
+        local btnStroke = Instance.new("UIStroke")
+        btnStroke.Color = isHighlighted and Color3.fromRGB(255, 140, 30) or Color3.fromRGB(60, 90, 150)
+        btnStroke.Thickness = 1.1
+        btnStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+        btnStroke.Parent = btn
+
+        local iconLbl = Instance.new("TextLabel")
+        iconLbl.Size = UDim2.new(0, 32, 1, 0)
+        iconLbl.Position = UDim2.new(0, 0, 0, 0)
+        iconLbl.BackgroundTransparency = 1
+        iconLbl.Text = iconSymbol
+        iconLbl.TextColor3 = isHighlighted and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 190)
+        iconLbl.TextSize = 14
+        iconLbl.Font = Enum.Font.GothamBold
+        iconLbl.Parent = btn
+
+        local titleLbl = Instance.new("TextLabel")
+        titleLbl.Size = UDim2.new(0, 95, 1, 0)
+        titleLbl.Position = UDim2.new(0, 34, 0, 0)
+        titleLbl.BackgroundTransparency = 1
+        titleLbl.Text = langDict[currentLang][labelKey] or targetTabName
+        titleLbl.TextColor3 = isHighlighted and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(190, 190, 190)
+        titleLbl.TextSize = 11
+        titleLbl.Font = Enum.Font.GothamBold
+        titleLbl.TextXAlignment = Enum.TextXAlignment.Left
+        titleLbl.TextTransparency = 1
+        titleLbl.Parent = btn
+
+        table.insert(allSideButtons, {
+            Button = btn,
+            Stroke = btnStroke,
+            IconLabel = iconLbl,
+            TitleLabel = titleLbl,
+            TabName = targetTabName,
+            LabelKey = labelKey
+        })
+
+        btn.MouseButton1Click:Connect(function()
+            activeTabName = targetTabName
+            refreshSideButtonsVisual()
+            for name, frame in pairs(tabs) do
+                frame.Visible = (name == targetTabName)
+            end
+        end)
+
+        return btn
+    end
+
+    createSideTab("ℹ️", true, "Info", "tabInfo")
+    createSideTab("⚔️", false, "Farm", "tabFarm")
+    createSideTab("👁️", false, "Visuals", "tabVisuals")
+    createSideTab("🗳️", false, "Voting", "tabVoting")
+    createSideTab("⚙️", false, "Settings", "tabSettings")
+
+    local expandBtn = Instance.new("TextButton")
+    expandBtn.Name = "ExpandButton"
+    expandBtn.Size = UDim2.new(0, 32, 0, 32)
+    expandBtn.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+    expandBtn.Text = "▶"
+    expandBtn.TextColor3 = Color3.fromRGB(150, 150, 150)
+    expandBtn.TextSize = 12
+    expandBtn.Font = Enum.Font.GothamBold
+    expandBtn.AutoButtonColor = false
+    expandBtn.Parent = sideMenu
+
+    local expandCorner = Instance.new("UICorner")
+    expandCorner.CornerRadius = UDim.new(0, 6)
+    expandCorner.Parent = expandBtn
+
+    local expandStroke = Instance.new("UIStroke")
+    expandStroke.Color = Color3.fromRGB(60, 90, 150)
+    expandStroke.Thickness = 1.1
+    expandStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual
+    expandStroke.Parent = expandBtn
+
+    applySidebarVisualState = function(instant)
+        local tweenInfo = instant and TweenInfo.new(0) or TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out)
+
+        if isSidebarExpanded then
+            expandBtn.Text = "◀"
+            if modal.Visible then
+                TweenService:Create(modal, tweenInfo, {Size = UDim2.new(0, 580, 0, 310)}):Play()
+            end
+            TweenService:Create(sideMenu, tweenInfo, {Size = UDim2.new(0, 132, 1, -55)}):Play()
+            TweenService:Create(contentContainer, tweenInfo, {
+                Size = UDim2.new(1, -157, 1, -55),
+                Position = UDim2.new(0, 150, 0, 48)
+            }):Play()
+
+            for _, item in ipairs(allSideButtons) do
+                TweenService:Create(item.Button, tweenInfo, {Size = UDim2.new(1, 0, 0, 32)}):Play()
+                TweenService:Create(item.TitleLabel, tweenInfo, {TextTransparency = 0}):Play()
+            end
+            TweenService:Create(expandBtn, tweenInfo, {Size = UDim2.new(1, 0, 0, 32)}):Play()
+        else
+            expandBtn.Text = "▶"
+            if modal.Visible then
+                TweenService:Create(modal, tweenInfo, {Size = UDim2.new(0, 480, 0, 310)}):Play()
+            end
+            TweenService:Create(sideMenu, tweenInfo, {Size = UDim2.new(0, 36, 1, -55)}):Play()
+            TweenService:Create(contentContainer, tweenInfo, {
+                Size = UDim2.new(1, -65, 1, -55),
+                Position = UDim2.new(0, 58, 0, 48)
+            }):Play()
+
+            for _, item in ipairs(allSideButtons) do
+                TweenService:Create(item.Button, tweenInfo, {Size = UDim2.new(0, 32, 0, 32)}):Play()
+                TweenService:Create(item.TitleLabel, tweenInfo, {TextTransparency = 1}):Play()
+            end
+            TweenService:Create(expandBtn, tweenInfo, {Size = UDim2.new(0, 32, 0, 32)}):Play()
+        end
+    end
+
+    expandBtn.MouseButton1Click:Connect(function()
+        isSidebarExpanded = not isSidebarExpanded
+        applySidebarVisualState(false)
+    end)
+
+    tabs["Info"].Visible = true
+
+    local dragging, dragInput, dragStart, startPos
+
+    modal.InputBegan:Connect(function(input)
+        if sliderDraggingActive then return end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            dragStart = input.Position
+            startPos = modal.Position
+            input.Changed:Connect(function()
+                if input.UserInputState == Enum.UserInputState.End then
+                    dragging = false
+                end
+            end)
+        end
+    end)
+
+    modal.InputChanged:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            dragInput = input
+        end
+    end)
+
+    trackConnection(UserInputService.InputChanged:Connect(function(input)
+        if sliderDraggingActive then
+            dragging = false
+            return
+        end
+        if input == dragInput and dragging then
+            local delta = input.Position - dragStart
+            modal.AnchorPoint = Vector2.new(0.5, 0.5)
+            modal.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+        end
+    end))
+
+    return modal, stroke, {
+        divider = divider,
+        dividerGrad = dividerGrad,
+        infoText = infoText,
+        keysExpandLbl = keysExpandLbl,
+        keysDrawer = keysDrawer,
+        keysDrawerStroke = keysDrawerStroke,
+        refreshKeysExpandVisual = refreshKeysExpandVisual,
+        refreshThemeDropdown = refreshThemeDropdown,
+        refreshLangDropdown = refreshLangDropdown,
+        toggleRefs = toggleRefs,
+        voteToggleLbl = voteToggleLbl,
+        refreshVoteButtonsVisual = refreshVoteButtonsVisual,
+        refreshSideButtonsVisual = refreshSideButtonsVisual,
+        slotVisualUpdaters = slotVisualUpdaters,
+        updateMasterKeyVisual = updateMasterKeyVisual,
+        expandBtn = expandBtn,
+        expandStroke = expandStroke
+    }
+end
+
+-- ==========================================
+-- [INSTANTIATE MENUS + APPLY THEME/LANG + BINDINGS]
+-- ==========================================
+local profileMenu, profileStroke, refreshWideMenuLang = createWideMenu()
+local folderModal, folderStroke, uiRefs = createCenterModal()
+
+local bottomBarAccentGrad = Instance.new("UIGradient")
+bottomBarAccentGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 150, 40)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(30, 90, 200)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 150, 40))
+})
+bottomBarAccentGrad.Enabled = true
+bottomBarAccentGrad.Parent = MainBarStroke
+
+applyThemeAndLang = function()
+    local pal = getThemePalette(currentTheme)
+    local dict = langDict[currentLang]
+
+    MainBar.BackgroundColor3 = pal.mainBg
+    MainBarStroke.Color = pal.mainStroke
+    MainBarStroke.Thickness = pal.mainStrokeThick
+
+    bottomBarAccentGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, pal.gradC0),
+        ColorSequenceKeypoint.new(0.5, pal.gradC1),
+        ColorSequenceKeypoint.new(1, pal.gradC2)
+    })
+    bottomBarAccentGrad.Enabled = pal.useAccentGrad
+
+    profileMenu.BackgroundColor3 = pal.menuBg
+    profileStroke.Color = pal.menuStroke
+
+    folderModal.BackgroundColor3 = pal.modalBg
+    folderStroke.Color = pal.modalStroke
+
+    uiRefs.divider.BackgroundColor3 = pal.dividerBg
+    uiRefs.dividerGrad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, pal.gradC0),
+        ColorSequenceKeypoint.new(0.5, pal.gradC1),
+        ColorSequenceKeypoint.new(1, pal.gradC2)
+    })
+    uiRefs.dividerGrad.Enabled = pal.useAccentGrad
+
+    uiRefs.keysDrawer.BackgroundColor3 = pal.drawerBg
+    uiRefs.keysDrawerStroke.Color = pal.drawerStroke
+    uiRefs.expandBtn.BackgroundColor3 = pal.offBg
+    uiRefs.expandStroke.Color = pal.offStroke
+
+    uiRefs.infoText.Text = dict.welcome
+    uiRefs.keysExpandLbl.Text = dict.autoKey
+    uiRefs.refreshKeysExpandVisual(true)
+
+    for _, tRef in ipairs(uiRefs.toggleRefs) do
+        if tRef.TitleKey == "autoVoteOff" then
+            tRef.Label.Text = autoVoteTurn and dict.autoVoteOn or dict.autoVoteOff
+        else
+            tRef.Label.Text = dict[tRef.TitleKey] or tRef.Label.Text
+        end
+        tRef.RefreshVisual()
+    end
+
+    uiRefs.refreshThemeDropdown()
+    uiRefs.refreshLangDropdown()
+    uiRefs.refreshVoteButtonsVisual()
+    uiRefs.refreshSideButtonsVisual()
+    uiRefs.updateMasterKeyVisual(autoKeysMasterTurn)
+    for _, fn in ipairs(uiRefs.slotVisualUpdaters) do
+        fn()
+    end
+
+    if refreshWideMenuLang then
+        refreshWideMenuLang()
+    end
+end
+
+applyThemeAndLang()
+
+-- [OPEN / CLOSE MENUS]
+local wasProfileOpenedBeforeHide = false
+local wasFolderOpenedBeforeHide = false
+
+local function openWideMenu(instant)
+    wasProfileOpenedBeforeHide = true
+    profileMenu.Visible = true
+    if instant then
+        profileMenu.Size = UDim2.new(0, 420, 0, 200)
+        strokeProfile.Thickness = 2.5
+        strokeProfile.Color = Color3.fromRGB(255, 255, 255)
+    else
+        profileMenu.Size = UDim2.new(0, 420, 0, 0)
+        TweenService:Create(strokeProfile, TweenInfo.new(0.2), {Thickness = 2.5, Color = Color3.fromRGB(255, 255, 255)}):Play()
+        TweenService:Create(profileMenu, TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Size = UDim2.new(0, 420, 0, 200)}):Play()
+    end
+end
+
+local function closeWideMenu(instant, keepState)
+    if not keepState then
+        wasProfileOpenedBeforeHide = false
+    end
+    if instant then
+        profileMenu.Size = UDim2.new(0, 420, 0, 0)
+        profileMenu.Visible = false
+        strokeProfile.Thickness = 1.2
+        strokeProfile.Color = profileBaseColor
+    else
+        TweenService:Create(strokeProfile, TweenInfo.new(0.2), {Thickness = 1.2, Color = profileBaseColor}):Play()
+        local tw = TweenService:Create(profileMenu, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Size = UDim2.new(0, 420, 0, 0)})
+        tw:Play()
+        tw.Completed:Connect(function()
+            if not wasProfileOpenedBeforeHide then
+                profileMenu.Visible = false
+            end
+        end)
+    end
+end
+
+local function openFolderModal(instant)
+    wasFolderOpenedBeforeHide = true
+    folderModal.Visible = true
+    if instant then
+        folderModal.Size = getModalTargetSize()
+        strokeFolder.Thickness = 2.5
+        strokeFolder.Color = Color3.fromRGB(255, 255, 255)
+    else
+        folderModal.Size = UDim2.new(0, 0, 0, 0)
+        TweenService:Create(strokeFolder, TweenInfo.new(0.2), {Thickness = 2.5, Color = Color3.fromRGB(255, 255, 255)}):Play()
+        TweenService:Create(folderModal, TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Size = getModalTargetSize()}):Play()
+    end
+end
+
+local function closeFolderModal(instant, keepState)
+    if not keepState then
+        wasFolderOpenedBeforeHide = false
+    end
+    if instant then
+        folderModal.Size = UDim2.new(0, 0, 0, 0)
+        folderModal.Visible = false
+        strokeFolder.Thickness = 1.2
+        strokeFolder.Color = folderBaseColor
+    else
+        TweenService:Create(strokeFolder, TweenInfo.new(0.2), {Thickness = 1.2, Color = folderBaseColor}):Play()
+        local tw = TweenService:Create(folderModal, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {Size = UDim2.new(0, 0, 0, 0)})
+        tw:Play()
+        tw.Completed:Connect(function()
+            if not wasFolderOpenedBeforeHide then
+                folderModal.Visible = false
+            end
+        end)
+    end
+end
+
+btnProfile.MouseButton1Click:Connect(function()
+    if wasProfileOpenedBeforeHide then
+        closeWideMenu(false, false)
+    else
+        if wasFolderOpenedBeforeHide then
+            closeFolderModal(false, false)
+        end
+        openWideMenu(false)
+    end
+end)
+
+btnFolder.MouseButton1Click:Connect(function()
+    if wasFolderOpenedBeforeHide then
+        closeFolderModal(false, false)
+    else
+        if wasProfileOpenedBeforeHide then
+            closeWideMenu(false, false)
+        end
+        openFolderModal(false)
+    end
+end)
+
+ToggleButton.MouseButton1Click:Connect(function()
+    isPanelHidden = not isPanelHidden
+    if isPanelHidden then
+        TweenService:Create(MainBar, TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Position = hidPos}):Play()
+        ToggleButton.Image = "rbxassetid://6034818372"
+    else
+        TweenService:Create(MainBar, TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Position = visPos}):Play()
+        ToggleButton.Image = "rbxassetid://6031091004"
+    end
+end)
+
+BindButton.MouseButton1Click:Connect(function()
+    isWaitingForKey = true
+    BindButton.Text = "..."
+    BindButton.BackgroundColor3 = Color3.fromRGB(255, 140, 30)
+end)
+
+trackConnection(UserInputService.InputBegan:Connect(function(input, gp)
+    if not isSessionActive() then return end
+    if isWaitingForKey and input.UserInputType == Enum.UserInputType.Keyboard then
+        isWaitingForKey = false
+        customToggleKey = input.KeyCode
+        BindButton.Text = input.KeyCode.Name:sub(1, 3)
+        BindButton.BackgroundColor3 = Color3.fromRGB(18, 30, 60)
+    elseif customToggleKey and input.KeyCode == customToggleKey and not gp then
+        isPanelHidden = not isPanelHidden
+        if isPanelHidden then
+            TweenService:Create(MainBar, TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Position = hidPos}):Play()
+        else
+            TweenService:Create(MainBar, TweenInfo.new(0.3, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {Position = visPos}):Play()
+        end
+    end
+end))
